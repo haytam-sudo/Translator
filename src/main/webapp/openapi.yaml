@@ -5,8 +5,12 @@ info:
   description: |
     Traduit un texte de n'importe quelle langue vers la Darija marocaine (en écriture arabe), avec Gemini.
     La langue source est détectée automatiquement.
+
+    L'API est protégée par une authentification HTTP Basic : cliquez sur **Authorize** et saisissez vos identifiants.
 servers:
   - url: ./api
+security:
+  - basicAuth: []
 paths:
   /translate:
     get:
@@ -25,6 +29,8 @@ paths:
           $ref: '#/components/responses/Translation'
         '400':
           $ref: '#/components/responses/Error'
+        '401':
+          description: Authentification requise ou identifiants invalides
         '500':
           $ref: '#/components/responses/Error'
         '502':
@@ -47,6 +53,8 @@ paths:
           $ref: '#/components/responses/Translation'
         '400':
           $ref: '#/components/responses/Error'
+        '401':
+          description: Authentification requise ou identifiants invalides
         '500':
           $ref: '#/components/responses/Error'
         '502':
@@ -56,6 +64,11 @@ paths:
         '504':
           $ref: '#/components/responses/Error'
 components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Identifiants définis par TRANSLATOR_USER et TRANSLATOR_PASSWORD sur le serveur
   schemas:
     TranslateRequest:
       type: object
