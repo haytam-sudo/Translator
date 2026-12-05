@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Translator API
+  version: 1.0-SNAPSHOT
+  description: |
+    Traduit un texte de n'importe quelle langue vers la Darija marocaine (en écriture arabe), avec Gemini.
+    La langue source est détectée automatiquement.
+servers:
+  - url: ./api
+paths:
+  /translate:
+    get:
+      summary: Traduire un texte (paramètre d'URL)
+      operationId: translateGet
+      parameters:
+        - name: text
+          in: query
+          required: true
+          description: Texte à traduire
+          schema:
+            type: string
+          example: Bonjour, comment ça va ?
+      responses:
+        '200':
+          $ref: '#/components/responses/Translation'
+        '400':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+        '504':
+          $ref: '#/components/responses/Error'
+    post:
+      summary: Traduire un texte (corps JSON)
+      operationId: translate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Translation'
+        '400':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+        '504':
+          $ref: '#/components/responses/Error'
+components:
+  schemas:
+    TranslateRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          example: Bonjour, comment ça va ?
+    TranslateResponse:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Texte d'origine
+          example: Bonjour, comment ça va ?
+        targetLanguage:
+          type: string
+          example: Moroccan Darija
+        translation:
+          type: string
+          example: السلام، كيداير؟
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "'text' is required"
+  responses:
+    Translation:
+      description: Traduction réussie
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TranslateResponse'
+    Error:
+      description: |
+        Erreur. 400 : texte manquant ou JSON invalide ; 500 : GEMINI_API_KEY absente ;
+        502 : erreur de Gemini ; 503 : requête interrompue ; 504 : Gemini n'a pas répondu à temps.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
