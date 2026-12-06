@@ -1,0 +1,3 @@
+# Let Jakarta Security use the application's own IdentityStore (EnvIdentityStore)
+# instead of WildFly's ApplicationDomain users.
+/subsystem=undertow/application-security-domain=other:write-attribute(name=integrated-jaspi,value=false)

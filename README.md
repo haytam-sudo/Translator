@@ -76,6 +76,22 @@ $WILDFLY_HOME/bin/jboss-cli.sh --connect \
 
 Depuis Eclipse, ajoutez plutôt le projet au serveur WildFly dans la vue **Servers**, et définissez `GEMINI_API_KEY`, `TRANSLATOR_USER` et `TRANSLATOR_PASSWORD` dans **Open launch configuration → Environment**.
 
+### Avec un conteneur embarqué (WildFly Bootable JAR)
+
+`./mvnw clean package` produit aussi `target/Translator-bootable.jar` : un WildFly 42 réduit (JAX-RS, CDI, JSON, Jakarta Security) avec l'application déjà déployée. Aucune installation de WildFly n'est nécessaire, ni la configuration `integrated-jaspi` ci-dessus (elle est appliquée par `src/main/wildfly/security.cli`).
+
+```bash
+export GEMINI_API_KEY=votre_cle
+export TRANSLATOR_USER=admin
+export TRANSLATOR_PASSWORD=un_mot_de_passe_solide
+java -jar target/Translator-bootable.jar
+```
+
+L'application est servie à la racine : `http://localhost:8080/api/translate` et `http://localhost:8080/docs/`.
+Pour changer de port (par exemple si un autre WildFly utilise déjà 8080) : `java -jar target/Translator-bootable.jar -Djboss.socket.binding.port-offset=100` (port 8180).
+
+En développement, `./mvnw wildfly:dev` lance l'application et la redéploie à chaque modification.
+
 ## Utilisation
 
 URL de base : `http://localhost:8080/Translator-1.0-SNAPSHOT/api`
@@ -144,4 +160,6 @@ src/main/webapp/
 ├── WEB-INF/jboss-web.xml     # Domaine de sécurité WildFly « other »
 ├── openapi.yaml              # Spécification OpenAPI
 └── docs/index.html           # Page Swagger UI
+src/main/wildfly/
+└── security.cli              # Configuration du WildFly embarqué (bootable jar)
 ```
