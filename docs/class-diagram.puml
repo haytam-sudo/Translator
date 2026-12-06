@@ -1,0 +1,94 @@
+@startuml class-diagram
+title Translator - Class Diagram
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "Jakarta EE API (provided by WildFly)" #EEEEEE {
+  abstract class "jakarta.ws.rs.core.Application" as Application
+  interface "jakarta.ws.rs.ext.ExceptionMapper<ProcessingException>" as ExceptionMapper
+  interface "jakarta.security.enterprise.identitystore.IdentityStore" as IdentityStore
+  class "java.lang.RuntimeException" as RuntimeException
+  class "java.net.http.HttpClient" as HttpClient
+}
+
+package "org.example.translator" {
+
+  class mainApplication <<@ApplicationPath("/api")>> {
+  }
+
+  class TranslateRessource <<@Path("/translate")>> {
+    ~ {static} TARGET_LANGUAGE : String = "Moroccan Darija"
+    - {static} INSTRUCTION : String
+    ~ gemini : GeminiClient <<@Inject>>
+    --
+    + translate(request : TranslateRequest) : Response <<@POST>>
+    + translateGet(text : String) : Response <<@GET>>
+    - doTranslate(text : String) : Response
+    - {static} error(status : int, message : String) : Response
+  }
+
+  class "TranslateRessource.TranslateRequest" as TranslateRequest {
+    + text : String
+  }
+
+  class GeminiClient <<@ApplicationScoped>> {
+    - {static} BASE_URL : String
+    - {static} DEFAULT_MODEL : String = "gemini-flash-latest"
+    - {static} FALLBACK_MODEL : String = "gemini-2.5-flash"
+    - {static} PRIMARY_TIMEOUT : Duration = 15s
+    - {static} FALLBACK_TIMEOUT : Duration = 45s
+    - {static} FALLBACK_ATTEMPTS : int = 2
+    - http : HttpClient
+    --
+    + generate(systemInstruction : String, userText : String) : String
+    - {static} request(model, apiKey, body, timeout) : HttpRequest
+    - {static} isOverloaded(status : int) : boolean
+    - send(request : HttpRequest, attempts : int) : HttpResponse<String>
+    - {static} parse(body : String) : JsonObject
+  }
+
+  class "GeminiClient.GeminiException" as GeminiException {
+    - status : int
+    --
+    + GeminiException(status : int, message : String)
+    + getStatus() : int
+  }
+
+  class InvalidJsonMapper <<@Provider>> {
+    + toResponse(e : ProcessingException) : Response
+  }
+
+  class SecurityConfig <<@BasicAuthenticationMechanismDefinition>> {
+    + {static} ROLE_USER : String = "user"
+  }
+  note right of SecurityConfig
+    realmName = "Translator"
+    @DeclareRoles("user")
+  end note
+
+  class EnvIdentityStore <<@ApplicationScoped>> {
+    + validate(credential : UsernamePasswordCredential) : CredentialValidationResult
+    - {static} constantTimeEquals(expected : String, actual : String) : boolean
+  }
+  note right of EnvIdentityStore
+    Checks TRANSLATOR_USER /
+    TRANSLATOR_PASSWORD env vars
+  end note
+}
+
+mainApplication --|> Application
+InvalidJsonMapper ..|> ExceptionMapper
+EnvIdentityStore ..|> IdentityStore
+GeminiException --|> RuntimeException
+
+TranslateRessource +-- TranslateRequest : nested
+GeminiClient +-- GeminiException : nested
+
+TranslateRessource --> "1" GeminiClient : gemini\n<<injected by CDI>>
+TranslateRessource ..> TranslateRequest : uses
+TranslateRessource ..> GeminiException : catches
+GeminiClient ..> GeminiException : throws
+GeminiClient *-- "1" HttpClient : http
+EnvIdentityStore ..> SecurityConfig : uses ROLE_USER
+@enduml

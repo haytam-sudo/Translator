@@ -59,8 +59,7 @@ public class TranslateRessource {
                     .add("targetLanguage", TARGET_LANGUAGE)
                     .add("translation", translation)
                     .build();
-            return Response.ok(result).build();
-        } catch (GeminiClient.GeminiException e) {
+            return Response.ok(result).build();        } catch (GeminiClient.GeminiException e) {
             return error(e.getStatus(), e.getMessage());
         }
     }

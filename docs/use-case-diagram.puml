@@ -1,0 +1,53 @@
+@startuml use-case-diagram
+title Translator - Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Visitor" as visitor
+actor "API Client\n(authenticated user)" as client
+actor "Administrator" as admin
+actor "Google Gemini API" <<external system>> as gemini
+
+client --|> visitor
+
+rectangle "Translator REST API" {
+  usecase "View API documentation\n(Swagger UI, /docs/)" as UC_Docs
+  usecase "Translate text to\nMoroccan Darija" as UC_Translate
+  usecase "Translate via GET\n/api/translate?text=..." as UC_Get
+  usecase "Translate via POST\n/api/translate (JSON)" as UC_Post
+  usecase "Authenticate\n(HTTP Basic)" as UC_Auth
+  usecase "Validate input text" as UC_Validate
+  usecase "Detect source language\nand translate" as UC_Gemini
+  usecase "Retry with fallback model\n(gemini-2.5-flash)" as UC_Fallback
+  usecase "Return error\n(400/401/500/502/503/504)" as UC_Error
+
+  usecase "Configure credentials\n(TRANSLATOR_USER / PASSWORD)" as UC_Creds
+  usecase "Configure Gemini API key\n(GEMINI_API_KEY)" as UC_Key
+  usecase "Deploy application\n(WildFly WAR or bootable JAR)" as UC_Deploy
+}
+
+visitor --> UC_Docs
+client --> UC_Translate
+
+UC_Get --|> UC_Translate
+UC_Post --|> UC_Translate
+
+UC_Translate ..> UC_Auth : <<include>>
+UC_Translate ..> UC_Validate : <<include>>
+UC_Translate ..> UC_Gemini : <<include>>
+UC_Fallback ..> UC_Gemini : <<extend>>\n[model overloaded or slow]
+UC_Error ..> UC_Translate : <<extend>>\n[bad input, bad login\nor Gemini failure]
+
+UC_Gemini --> gemini
+
+admin --> UC_Deploy
+admin --> UC_Creds
+admin --> UC_Key
+
+note right of UC_Auth
+  Checked by EnvIdentityStore
+  against TRANSLATOR_USER /
+  TRANSLATOR_PASSWORD.
+  Failure -> 401 Unauthorized
+end note
+@enduml

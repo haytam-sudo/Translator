@@ -1,0 +1,54 @@
+@startuml sequence-diagram
+title Translator - Sequence Diagram: POST /api/translate
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "API Client" as client
+box "WildFly (Jakarta EE server)" #F5F5F5
+  participant "Basic Auth mechanism\n(SecurityConfig)" as auth
+  participant "EnvIdentityStore" as store
+  participant "JAX-RS\n(mainApplication /api)" as jaxrs
+  participant "TranslateRessource" as res
+  participant "GeminiClient" as gc
+end box
+participant "Google Gemini API" as gemini
+
+client -> auth : POST /api/translate\nAuthorization: Basic ...\n{"text": "Bonjour"}
+auth -> store : validate(UsernamePasswordCredential)
+store -> store : compare with TRANSLATOR_USER /\nTRANSLATOR_PASSWORD
+
+alt invalid or missing credentials
+  store --> auth : INVALID_RESULT
+  auth --> client : 401 Unauthorized\nWWW-Authenticate: Basic realm="Translator"
+else valid credentials
+  store --> auth : valid, role "user"
+  auth -> jaxrs : forward request (role "user" allowed on /api/*)
+  jaxrs -> res : translate(TranslateRequest)
+  res -> res : doTranslate(text)
+
+  alt text is empty
+    res --> jaxrs : 400 {"error": "'text' is required"}
+  else text is present
+    res -> gc : generate(INSTRUCTION, text)
+    gc -> gc : read GEMINI_API_KEY,\nbuild JSON body
+    gc -> gemini : HTTPS POST models/gemini-flash-latest:generateContent
+    gemini --> gc : response
+
+    opt overloaded (429/503) or timeout
+      gc -> gemini : HTTPS POST models/gemini-2.5-flash:generateContent\n(fallback, up to 2 attempts)
+      gemini --> gc : response
+    end
+
+    alt success (200)
+      gc --> res : translated text
+      res --> jaxrs : 200 {"text", "targetLanguage", "translation"}
+    else failure
+      gc --> res : throws GeminiException(status)
+      res --> jaxrs : error(status) {"error": "..."}\n(500 / 502 / 503 / 504)
+    end
+  end
+
+  jaxrs --> client : HTTP response (JSON)
+end
+@enduml

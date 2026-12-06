@@ -1,0 +1,42 @@
+@startuml deployment-diagram
+title Translator - Deployment Diagram
+skinparam linetype ortho
+
+node "Client machine" <<device>> as clientPc {
+  node "Web browser" <<execution environment>> as browser {
+    artifact "Swagger UI\n(/docs/)" as swagger
+  }
+  node "HTTP client" <<execution environment>> as httpClient {
+    artifact "curl / Postman /\nIntelliJ HTTP Client" as curl
+  }
+}
+
+node "Application server (Linux)" <<device>> as server {
+  node "JVM (Java 17+)" <<execution environment>> {
+    node "WildFly 42\n(installed server or Translator-bootable.jar)" <<execution environment>> as wildfly {
+      component "Undertow\n(HTTP :8080)" as undertow
+      component "Jakarta Security / Elytron\n(HTTP Basic)" as security
+      component "RESTEasy (JAX-RS)\n+ Weld (CDI)" as jaxrs
+      artifact "Translator.war" as war {
+        file "web.xml\n(/api/* requires role user)" as webxml
+        file "openapi.yaml" as openapi
+      }
+    }
+  }
+  file "Environment variables\nGEMINI_API_KEY\nTRANSLATOR_USER\nTRANSLATOR_PASSWORD" as env
+}
+
+cloud "Google Cloud" as google {
+  node "Gemini API\ngenerativelanguage.googleapis.com" <<external system>> as gemini
+}
+
+swagger --> undertow : HTTP :8080\nGET /docs/, /openapi.yaml (public)
+swagger --> undertow : HTTP :8080 + Basic Auth\n/api/translate (JSON)
+curl --> undertow : HTTP :8080 + Basic Auth\nGET/POST /api/translate (JSON)
+
+undertow --> security : authenticate
+security --> jaxrs : authorized request
+jaxrs --> war : dispatch
+war ..> env : reads
+war --> gemini : HTTPS :443\nPOST models/{model}:generateContent\n(x-goog-api-key)
+@enduml
