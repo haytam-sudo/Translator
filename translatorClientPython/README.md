@@ -40,4 +40,4 @@ Open http://localhost:3000 and sign in with the API's Basic auth credentials.
 | `app.py` | Flask app: static files and API proxy |
 | `requirements.txt` | Flask, requests |
 | `public/index.html`, `styles.css`, `app.js` | UI |
-| `public/theme.css`, `fonts/`, `icons/` | Shared with the Chrome extension (`../translatorExtention`) |
+| `public/theme.css`, `fonts/`, `icons/` | Shared with the PHP client (`../translatorClientPhP`) and the Chrome extension (`../translatorExtention`) |

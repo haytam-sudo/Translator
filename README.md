@@ -147,17 +147,18 @@ La spécification OpenAPI se trouve dans `src/main/webapp/openapi.yaml`. Elle es
 
 ## Clients
 
-Trois clients utilisent cette API. Ils appellent tous `POST /api/translate` avec une authentification HTTP Basic, et aucun ne contient de mot de passe : chaque utilisateur saisit ses identifiants dans le client.
+Quatre clients utilisent cette API. Ils appellent tous `POST /api/translate` avec une authentification HTTP Basic, et aucun ne contient de mot de passe : chaque utilisateur saisit ses identifiants dans le client.
 
 ```
-translatorClient/      Client web (Flask + HTML/JS)       → navigateur, http://localhost:3000
-translatorExtention/   Extension Chrome (panneau latéral) → Chrome 116+
-translatorMobileApp/   Application mobile (Expo / React Native) → Android, iOS
+translatorClientPython/  Client web (Python / Flask)        → navigateur, http://localhost:3000
+translatorClientPhP/     Client web (PHP)                   → navigateur, http://localhost:3001
+translatorExtention/     Extension Chrome (panneau latéral) → Chrome 116+
+translatorMobileApp/     Application mobile (Expo / React Native) → Android, iOS
 ```
 
 > Les clients utilisent par défaut l'URL du WildFly installé, `http://localhost:8080/Translator-1.0-SNAPSHOT`. Avec le bootable JAR, l'API est à la racine : utilisez `http://localhost:8080`.
 
-### Client web (`translatorClient/`)
+### Client web Python (`translatorClientPython/`)
 
 Une page web (HTML, CSS, JavaScript) servie par une petite application **Flask** (`app.py`). Le backend n'envoie pas d'en-têtes CORS, donc Flask transmet les appels `/api/*` à l'API (proxy).
 
@@ -166,13 +167,24 @@ Une page web (HTML, CSS, JavaScript) servie par une petite application **Flask**
 - **Traduction voix à voix** : on parle dans le micro, le texte est traduit puis la traduction en Darija est lue à voix haute (Web Speech API, Chrome et Edge).
 
 ```bash
-cd translatorClient
+cd translatorClientPython
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python app.py          # http://localhost:3000
 ```
 
-L'URL de l'API se change avec la variable `API_BASE` (par exemple `API_BASE=http://localhost:8080`). Détails : [`translatorClient/README.md`](translatorClient/README.md).
+L'URL de l'API se change avec la variable `API_BASE` (par exemple `API_BASE=http://localhost:8080`). Détails : [`translatorClientPython/README.md`](translatorClientPython/README.md).
+
+### Client web PHP (`translatorClientPhP/`)
+
+La même page web que le client Python, mais le serveur local est écrit en **PHP** (`router.php`), sans framework ni extension : il sert les fichiers de `public/` et transmet les appels `/api/*` à l'API avec les flux HTTP de PHP. Il tourne sur le serveur intégré de PHP (PHP 8.0 ou plus).
+
+```bash
+cd translatorClientPhP
+php -S 127.0.0.1:3001 -t public router.php    # http://localhost:3001
+```
+
+L'URL de l'API se change aussi avec `API_BASE`. Détails : [`translatorClientPhP/README.md`](translatorClientPhP/README.md).
 
 ### Extension Chrome (`translatorExtention/`)
 
@@ -218,7 +230,8 @@ src/main/webapp/
 src/main/wildfly/
 └── security.cli              # Configuration du WildFly embarqué (bootable jar)
 docs/                         # Diagrammes UML (PlantUML + PNG) et script de présentation
-translatorClient/             # Client web (Flask)
+translatorClientPython/       # Client web (Python / Flask)
+translatorClientPhP/          # Client web (PHP)
 translatorExtention/          # Extension Chrome
 translatorMobileApp/          # Application mobile (Expo / React Native)
 ```

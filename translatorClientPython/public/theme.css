@@ -1,0 +1,125 @@
+/* Shared design tokens for the side panel and the settings page. */
+@font-face {
+  font-family: "Darija Arabic";
+  src: url("fonts/NotoSansArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Darija Arabic";
+  src: url("fonts/NotoSansArabic-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-ar: "Darija Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  --brand-1: #14b8a6;
+  --brand-2: #059669;
+  --brand-3: #064e3b;
+  --accent: #f59e0b;
+  --gradient: linear-gradient(135deg, var(--brand-1), var(--brand-2) 55%, var(--brand-3));
+
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --surface-2: #f1f4f3;
+  --border: #e3e8e6;
+  --text: #0f1a17;
+  --muted: #5f6f6a;
+  --faint: #93a29d;
+  --focus: rgba(5, 150, 105, 0.25);
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --shadow: 0 1px 2px rgba(15, 26, 23, 0.04), 0 4px 16px rgba(15, 26, 23, 0.06);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1110;
+    --surface: #131b19;
+    --surface-2: #1a2421;
+    --border: #24312d;
+    --text: #e8f0ed;
+    --muted: #9aaba5;
+    --faint: #6b7b76;
+    --focus: rgba(20, 184, 166, 0.3);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.08);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+.icon-btn svg { width: 18px; height: 18px; }
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--gradient);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.1s, box-shadow 0.2s, filter 0.2s;
+}
+.btn-primary:hover { filter: brightness(1.06); box-shadow: 0 6px 18px rgba(5, 150, 105, 0.38); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary:disabled { filter: saturate(0.6) opacity(0.8); cursor: progress; }
+.btn-primary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn-primary svg { width: 18px; height: 18px; }
+
+.btn-secondary {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 500;
+  background: var(--surface);
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-secondary:hover { background: var(--surface-2); }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

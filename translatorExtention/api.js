@@ -19,7 +19,8 @@ export async function getCredentials() {
 }
 
 function basicAuthHeader({ username, password }) {
-  if (!username && !password) return {};
+  // A header with an empty username or password makes WildFly's Basic auth crash (500), so never send one.
+  if (!username || !password) return {};
   // UTF-8 safe base64 (btoa alone fails on non-Latin1 characters).
   const bytes = new TextEncoder().encode(`${username}:${password}`);
   return { Authorization: `Basic ${btoa(String.fromCharCode(...bytes))}` };
@@ -29,7 +30,7 @@ const STATUS_MESSAGES = {
   400: "Invalid request: the text is missing or malformed.",
   401: "Authentication failed: check the username and password in Settings.",
   403: "Access denied: this user is not allowed to use the API.",
-  500: "Server error: GEMINI_API_KEY is not configured on the server.",
+  500: "Server error: check the WildFly server log.",
   502: "Gemini returned an error.",
   503: "The request was interrupted.",
   504: "Gemini did not respond in time."
@@ -39,6 +40,11 @@ const STATUS_MESSAGES = {
 export async function translate(text) {
   const trimmed = (text || "").trim();
   if (!trimmed) throw new Error("Nothing to translate.");
+
+  const credentials = await getCredentials();
+  if (!credentials.username || !credentials.password) {
+    throw new Error("Enter the API username and password in Settings (⚙).");
+  }
 
   const url = `${await getBaseUrl()}/api/translate`;
   const controller = new AbortController();
@@ -51,7 +57,7 @@ export async function translate(text) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        ...basicAuthHeader(await getCredentials())
+        ...basicAuthHeader(credentials)
       },
       body: JSON.stringify({ text: trimmed }),
       signal: controller.signal
