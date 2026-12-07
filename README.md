@@ -177,7 +177,7 @@ L'URL de l'API se change avec la variable `API_BASE` (par exemple `API_BASE=http
 
 ### Client web PHP (`translatorClientPhP/`)
 
-La même page web que le client Python, mais le serveur local est écrit en **PHP** (`router.php`), sans framework ni extension : il sert les fichiers de `public/` et transmet les appels `/api/*` à l'API avec les flux HTTP de PHP. Il tourne sur le serveur intégré de PHP (PHP 8.0 ou plus).
+Les mêmes fonctions que le client Python, avec son propre style « Majorelle » (bleu Majorelle, safran, motif zellige). Le serveur local est écrit en **PHP** (`router.php`), sans framework ni extension : il sert les fichiers de `public/` et transmet les appels `/api/*` à l'API avec les flux HTTP de PHP. Il tourne sur le serveur intégré de PHP (PHP 8.0 ou plus).
 
 ```bash
 cd translatorClientPhP

@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Darija Translator</title>
+  <title>Darija Translator (PHP)</title>
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <img src="icons/logo.svg" alt="" width="32" height="32">
-      <div>
-        <h1>Darija Translator</h1>
-        <p>Any language → Moroccan Darija</p>
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark"><img src="icons/logo.svg" alt="" width="30" height="30"></span>
+        <div>
+          <h1>Darija Translator <span class="badge">PHP</span></h1>
+          <p>Any language → Moroccan Darija <span class="ar" lang="ar">الدارجة المغربية</span></p>
+        </div>
       </div>
-    </div>
-    <div class="user" id="user-box" hidden>
-      <span id="user-name"></span>
-      <button class="btn-secondary small" id="logout-btn" type="button">Sign out</button>
+      <div class="user" id="user-box" hidden>
+        <span id="user-name"></span>
+        <button class="btn-secondary small" id="logout-btn" type="button">Sign out</button>
+      </div>
     </div>
   </header>
 
@@ -47,7 +49,7 @@
     <form id="translate-form" class="grid">
       <section class="card pane">
         <div class="pane-head">
-          <span class="label">Source <span class="muted">(auto-detected)</span></span>
+          <span class="label"><span class="dot"></span>Source <span class="muted">(auto-detected)</span></span>
           <div class="tools">
             <select id="speech-lang" title="Language you speak: used by the microphone and to read the source aloud" aria-label="Speech language"></select>
             <button class="icon-btn" id="mic-btn" type="button" title="Speak to translate">
@@ -71,9 +73,13 @@
         </div>
       </section>
 
-      <section class="card pane">
+      <div class="arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+
+      <section class="card pane pane-ink">
         <div class="pane-head">
-          <span class="label">Moroccan Darija</span>
+          <span class="label"><span class="dot"></span>Moroccan Darija</span>
           <div class="tools">
             <button class="icon-btn" id="speak-output-btn" type="button" title="Read aloud" disabled>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
@@ -104,6 +110,8 @@
       <p class="muted" id="history-empty">No translations yet.</p>
     </section>
   </main>
+
+  <footer class="footer">PHP client · translations by the Translator API (Jakarta EE + Gemini)</footer>
 
   <div class="toast" id="toast" role="status" hidden></div>
   <script src="app.js"></script>

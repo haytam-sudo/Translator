@@ -3,7 +3,8 @@
 A browser client for the Translator API (`POST /api/translate`, see
 `http://localhost:8080/Translator-1.0-SNAPSHOT/docs/`). It translates any language into Moroccan Darija.
 
-It has the same web page as the Python client (`../translatorClientPython`), but the local server is written in
+It works like the Python client (`../translatorClientPython`), with its own "Majorelle" look (Majorelle blue,
+saffron and a zellige pattern). The local server is written in
 PHP and needs no framework or extra extension.
 
 ## Run
@@ -30,7 +31,7 @@ API_BASE=http://localhost:8080 php -S 127.0.0.1:3001 -t public router.php   # bo
 - It drops `WWW-Authenticate` from responses so the browser never shows its own login popup.
 - If the API can't be reached it answers `502`, and `504` if it doesn't respond within 60 seconds.
 - Only paths like `/api/translate` are forwarded: paths containing `..` are refused.
-- The page itself (sign-in, translation, history, voice-to-voice, read aloud) is the same as the Python client's:
+- The features (sign-in, translation, history, voice-to-voice, read aloud) are the same as the Python client's:
   see [`../translatorClientPython/README.md`](../translatorClientPython/README.md).
 
 ## Files
@@ -38,4 +39,5 @@ API_BASE=http://localhost:8080 php -S 127.0.0.1:3001 -t public router.php   # bo
 |---|---|
 | `router.php` | Static files and API proxy |
 | `public/index.html`, `styles.css`, `app.js` | UI |
-| `public/theme.css`, `fonts/`, `icons/` | Shared with the Python client and the Chrome extension |
+| `public/theme.css` | "Majorelle" theme (Majorelle blue, saffron, zellige pattern), light and dark |
+| `public/fonts/`, `icons/` | Shared with the Python client and the Chrome extension |
