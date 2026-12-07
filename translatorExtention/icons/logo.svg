@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14B8A6"/>
+      <stop offset="0.55" stop-color="#059669"/>
+      <stop offset="1" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCD34D"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#022C22" flood-opacity="0.35"/>
+    </filter>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#gloss)"/>
+
+  <!-- source bubble (back, amber) -->
+  <path filter="url(#shadow)" fill="url(#amber)"
+        d="M60 20h42a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12h-1v13l-15-13H60a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z"/>
+  <rect x="88" y="31" width="16" height="5" rx="2.5" fill="#92400E" fill-opacity="0.55"/>
+  <rect x="92" y="41" width="12" height="5" rx="2.5" fill="#92400E" fill-opacity="0.55"/>
+
+  <!-- target bubble (front, white) -->
+  <path filter="url(#shadow)" fill="#fff"
+        d="M26 44h48a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12H44l-17 15V98h-1a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z"/>
+
+  <!-- 8-point zellige star -->
+  <g transform="translate(50 71)" fill="url(#star)">
+    <rect x="-13" y="-13" width="26" height="26" rx="2.5"/>
+    <rect x="-13" y="-13" width="26" height="26" rx="2.5" transform="rotate(45)"/>
+  </g>
+</svg>

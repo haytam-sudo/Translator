@@ -145,6 +145,61 @@ Pour tester les endpoints depuis Swagger UI, cliquez sur **Authorize** et saisis
 
 La spécification OpenAPI se trouve dans `src/main/webapp/openapi.yaml`. Elle est écrite à la main : mettez-la à jour quand vous modifiez un endpoint.
 
+## Clients
+
+Trois clients utilisent cette API. Ils appellent tous `POST /api/translate` avec une authentification HTTP Basic, et aucun ne contient de mot de passe : chaque utilisateur saisit ses identifiants dans le client.
+
+```
+translatorClient/      Client web (Flask + HTML/JS)       → navigateur, http://localhost:3000
+translatorExtention/   Extension Chrome (panneau latéral) → Chrome 116+
+translatorMobileApp/   Application mobile (Expo / React Native) → Android, iOS
+```
+
+> Les clients utilisent par défaut l'URL du WildFly installé, `http://localhost:8080/Translator-1.0-SNAPSHOT`. Avec le bootable JAR, l'API est à la racine : utilisez `http://localhost:8080`.
+
+### Client web (`translatorClient/`)
+
+Une page web (HTML, CSS, JavaScript) servie par une petite application **Flask** (`app.py`). Le backend n'envoie pas d'en-têtes CORS, donc Flask transmet les appels `/api/*` à l'API (proxy).
+
+- Connexion avec les identifiants de l'API (option *Se souvenir de moi*).
+- Traduction avec Ctrl+Entrée, bouton copier, historique des 20 dernières traductions.
+- **Traduction voix à voix** : on parle dans le micro, le texte est traduit puis la traduction en Darija est lue à voix haute (Web Speech API, Chrome et Edge).
+
+```bash
+cd translatorClient
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py          # http://localhost:3000
+```
+
+L'URL de l'API se change avec la variable `API_BASE` (par exemple `API_BASE=http://localhost:8080`). Détails : [`translatorClient/README.md`](translatorClient/README.md).
+
+### Extension Chrome (`translatorExtention/`)
+
+Une extension **Chrome Manifest V3** qui traduit dans un panneau latéral.
+
+- Traduire du texte saisi dans le panneau, ou le texte **sélectionné** sur n'importe quelle page.
+- Clic droit → *Translate "…" to Darija*, ou le raccourci **Alt+Maj+T**.
+- Historique des 10 dernières traductions.
+- **Paramètres** (⚙) : URL de l'API, nom d'utilisateur et mot de passe, test de connexion.
+
+Installation : ouvrir `chrome://extensions`, activer le **Mode développeur**, cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `translatorExtention`. Saisissez ensuite le mot de passe dans les paramètres (⚙). Détails : [`translatorExtention/README.md`](translatorExtention/README.md).
+
+### Application mobile (`translatorMobileApp/`)
+
+Une application **Expo / React Native** (TypeScript) pour Android et iOS, en français (« Traducteur Darija »).
+
+- Traduction avec affichage du Darija de droite à gauche, bouton copier, historique.
+- Écran de paramètres : URL de l'API, nom d'utilisateur, mot de passe (enregistrés sur le téléphone avec AsyncStorage).
+
+```bash
+cd translatorMobileApp
+npm install
+npx expo start                   # scanner le QR code avec Expo Go
+```
+
+Sur un téléphone, `localhost` désigne le téléphone lui-même : dans les paramètres, utilisez l'adresse IP de l'ordinateur sur le réseau local (par exemple `http://192.168.1.19:8080/Translator-1.0-SNAPSHOT`), ou `10.0.2.2` depuis l'émulateur Android. Le téléphone et l'ordinateur doivent être sur le même réseau.
+
 ## Structure du projet
 
 ```
@@ -162,4 +217,8 @@ src/main/webapp/
 └── docs/index.html           # Page Swagger UI
 src/main/wildfly/
 └── security.cli              # Configuration du WildFly embarqué (bootable jar)
+docs/                         # Diagrammes UML (PlantUML + PNG) et script de présentation
+translatorClient/             # Client web (Flask)
+translatorExtention/          # Extension Chrome
+translatorMobileApp/          # Application mobile (Expo / React Native)
 ```

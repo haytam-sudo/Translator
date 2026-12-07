@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darija Translator</title>
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/logo.svg" alt="" width="32" height="32">
+      <div>
+        <h1>Darija Translator</h1>
+        <p>Any language → Moroccan Darija</p>
+      </div>
+    </div>
+    <div class="user" id="user-box" hidden>
+      <span id="user-name"></span>
+      <button class="btn-secondary small" id="logout-btn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Sign in -->
+  <main id="login-view" class="view narrow" hidden>
+    <form id="login-form" class="card" autocomplete="on">
+      <h2>Sign in</h2>
+      <p class="muted">Use the API's HTTP Basic credentials.</p>
+      <label>Username
+        <input id="username" name="username" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="check">
+        <input id="remember" type="checkbox"> Remember me on this device
+      </label>
+      <p class="error" id="login-error" role="alert" hidden></p>
+      <button class="btn-primary" id="login-btn" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <!-- Translator -->
+  <main id="app-view" class="view" hidden>
+    <form id="translate-form" class="grid">
+      <section class="card pane">
+        <div class="pane-head">
+          <span class="label">Source <span class="muted">(auto-detected)</span></span>
+          <div class="tools">
+            <select id="speech-lang" title="Language you speak: used by the microphone and to read the source aloud" aria-label="Speech language"></select>
+            <button class="icon-btn" id="mic-btn" type="button" title="Speak to translate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>
+            </button>
+            <button class="icon-btn" id="speak-source-btn" type="button" title="Read aloud">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            </button>
+            <button class="icon-btn" id="clear-btn" type="button" title="Clear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <textarea id="source" placeholder="Type or paste text to translate…" maxlength="5000" dir="auto"></textarea>
+        <div class="pane-foot">
+          <span class="muted" id="char-count">0 / 5000</span>
+          <button class="btn-primary" id="translate-btn" type="submit">
+            <span class="btn-label">Translate</span>
+            <kbd>Ctrl ↵</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="card pane">
+        <div class="pane-head">
+          <span class="label">Moroccan Darija</span>
+          <div class="tools">
+            <button class="icon-btn" id="speak-output-btn" type="button" title="Read aloud" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            </button>
+            <button class="icon-btn" id="copy-btn" type="button" title="Copy" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="output" class="output" dir="rtl" lang="ar" aria-live="polite">
+          <span class="placeholder" dir="ltr">The translation will appear here.</span>
+        </div>
+        <p class="error" id="translate-error" role="alert" hidden></p>
+        <div class="pane-foot">
+          <label class="check">
+            <input id="auto-speak" type="checkbox" checked> Read the translation aloud after voice input
+          </label>
+        </div>
+      </section>
+    </form>
+
+    <section class="history">
+      <div class="history-head">
+        <h2>Recent</h2>
+        <button class="btn-secondary small" id="history-clear" type="button">Clear</button>
+      </div>
+      <ul id="history-list"></ul>
+      <p class="muted" id="history-empty">No translations yet.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
